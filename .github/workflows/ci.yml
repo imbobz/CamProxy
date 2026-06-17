@@ -1,0 +1,67 @@
+name: 'CI - DHG'
+run-name: 'DHG - "${{ github.ref_name }}"'
+permissions:
+  contents: read
+on:
+  pull_request:
+    branches:
+      - "**"
+
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: ''
+    if: github.actor != 'dependabot[bot]'
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+
+          - os: ubuntu-24.04
+            shell: bash
+            binary: cmake-build-release/bin/dhg_client
+            binary_test: cmake-build-release/bin/dhg_tests
+            apt_packages: >-
+              libwayland-dev libxkbcommon-dev libx11-dev libxrandr-dev libxi-dev libxcursor-dev libxinerama-dev
+
+          - os: windows-2025-vs2026
+            shell: powershell
+            binary: cmake-build-release\bin\dhg_client.exe
+            binary_test: cmake-build-release\bin\dhg_tests.exe
+
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - name: 'Fetch repository'
+        uses: actions/checkout@v6.0.2
+        with:
+          ref: ${{ github.ref }}
+          repository: '${{ github.repository }}'
+          fetch-depth: 1
+          submodules: recursive
+
+      - name: 'Install dependencies (Linux)'
+        if: runner.os == 'Linux'
+        run: |
+          wget -q https://github.com/Kitware/CMake/releases/download/v4.0.0/cmake-4.0.0-linux-x86_64.tar.gz
+          tar -xzf cmake-4.0.0-linux-x86_64.tar.gz
+          sudo cp -r cmake-4.0.0-linux-x86_64/bin/* /usr/local/bin/
+          sudo cp -r cmake-4.0.0-linux-x86_64/share/* /usr/local/share/
+          sudo apt update && sudo apt install -y ${{ matrix.apt_packages }}
+
+      - name: 'Build release'
+        run: |
+          cmake -S . -G "Ninja" -B cmake-build-release -DCMAKE_BUILD_TYPE=Release
+          cmake --build cmake-build-release --target dhg_client -j 4
+
+      - name: 'Build test'
+        run: |
+          cmake -S . -G "Ninja" -B cmake-build-release -DCMAKE_BUILD_TYPE=Release -DDHG_BUILD_TESTS=ON
+          cmake --build cmake-build-release --target dhg_tests -j 4
+
+      - name: 'Run tests'
+        run: ./${{ matrix.binary_test }}

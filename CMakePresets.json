@@ -1,0 +1,148 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 28,
+    "patch": 0
+  },
+
+  "configurePresets": [
+
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "DHG_BUILD_SHARED_LIBS":             "OFF",
+        "DHG_BUILD_DOC_HTML":                "OFF",
+        "DHG_BUILD_DOC_PDF":                 "OFF"
+      }
+    },
+
+    {
+      "name": "base-msvc",
+      "hidden": true,
+      "toolset": "host=x64",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER":   "cl",
+        "CMAKE_CXX_COMPILER": "cl"
+      }
+    },
+
+    {
+      "name": "base-gcc",
+      "hidden": true,
+      "cacheVariables": {
+        "CMAKE_C_COMPILER":   "gcc",
+        "CMAKE_CXX_COMPILER": "g++"
+      }
+    },
+
+    {
+      "name": "base-clang",
+      "hidden": true,
+      "cacheVariables": {
+        "CMAKE_C_COMPILER":   "clang",
+        "CMAKE_CXX_COMPILER": "clang++"
+      }
+    },
+
+    {
+      "name": "dev-windows",
+      "displayName": "Dev · Windows · MSVC · Debug",
+      "inherits": ["base", "base-msvc"],
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+
+    {
+      "name": "dev-linux",
+      "displayName": "Dev · Linux · GCC · Debug",
+      "inherits": ["base", "base-gcc"],
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+
+    {
+      "name": "release-windows",
+      "displayName": "Release · Windows · MSVC",
+      "inherits": ["base", "base-msvc"],
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+
+    {
+      "name": "release-linux",
+      "displayName": "Release · Linux · GCC",
+      "inherits": ["base", "base-gcc"],
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+
+    {
+      "name": "tests-linux",
+      "displayName": "Tests · Linux · GCC · Debug",
+      "inherits": ["base", "base-gcc"],
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "DHG_BUILD_APP":        "OFF",
+        "DHG_BUILD_TESTS":      "ON"
+      }
+    },
+
+    {
+      "name": "tests-windows",
+      "displayName": "Tests · Windows · MSVC · Debug",
+      "inherits": ["base", "base-msvc"],
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "DHG_BUILD_APP":        "OFF",
+        "DHG_BUILD_TESTS":      "ON"
+      }
+    }
+  ],
+
+  "buildPresets": [
+    { "name": "dev-windows",     "configurePreset": "dev-windows", "configuration": "Debug", "jobs": 0 },
+    { "name": "dev-linux",       "configurePreset": "dev-linux", "configuration": "Debug", "jobs": 0 },
+    { "name": "release-windows", "configurePreset": "release-windows", "configuration": "Release", "jobs": 0 },
+    { "name": "release-linux",   "configurePreset": "release-linux", "configuration": "Release", "jobs": 0 },
+    { "name": "tests-linux",     "configurePreset": "tests-linux", "configuration": "Debug", "jobs": 0 },
+    { "name": "tests-windows",   "configurePreset": "tests-windows", "configuration": "Debug", "jobs": 0 }
+  ]
+}
